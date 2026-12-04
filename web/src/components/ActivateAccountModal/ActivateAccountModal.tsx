@@ -13,20 +13,20 @@ import {
   X,
 } from 'lucide-react'
 
-const TELEGRAM_URL = 'http://t.me/Official_Ceo_0147'
+const TELEGRAM_URL = 'https://t.me/AnitatalksMONEY54'
 
 const COUNTRIES = ['Cameroon', 'GHANA', 'Nigeria', 'South Africa']
 
 const DEFAULT_BANK = {
-  name: 'OPay',
-  accountNumber: '6109473130',
-  accountName: 'CHIBUZOR MERCY UBAALIGBE',
+  name: 'FCMB (First City Monument Bank PLC)',
+  accountNumber: '1049790416',
+  accountName: 'NWACHUKWU ONYEDIKA EMMANUEL',
 }
 
 const GHANA_BANK = {
-  name: 'Momo Payment Service Bank',
-  accountNumber: '0136022094',
-  accountName: 'CHIBUZOR UBA-ALIGBE',
+  name: 'FCMB (First City Monument Bank PLC)',
+  accountNumber: '1049790416',
+  accountName: 'NWACHUKWU ONYEDIKA EMMANUEL',
 }
 
 const goldButton =
