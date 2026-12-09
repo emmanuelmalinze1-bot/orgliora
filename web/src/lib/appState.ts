@@ -12,11 +12,14 @@ export type AppState = {
   adsClaimed: Record<string, boolean>
   adsTodayEarned: number
   dividendClaimedAt: number | null
+  tasksResetAt: number | null
 }
 
 const ACCOUNTS_KEY = 'liora_accounts'
 const STATES_KEY = 'liora_account_states'
 const SESSION_KEY = 'liora_session_email'
+const BALANCE_MIGRATION_KEY = 'liora_balance_20000_migration'
+const PREVIOUS_DEFAULT_BALANCE = 17500
 
 export type StoredAccount = AppUser & {
   passwordHash: string
@@ -25,12 +28,13 @@ export type StoredAccount = AppUser & {
 
 export const DEFAULT_APP_STATE: AppState = {
   user: null,
-  balance: 17500,
+  balance: 20000,
   todayEarnings: 0,
   completedTasks: [],
   adsClaimed: {},
   adsTodayEarned: 0,
   dividendClaimedAt: null,
+  tasksResetAt: null,
 }
 
 const normalizeEmail = (email: string) => email.trim().toLowerCase()
@@ -54,6 +58,27 @@ const saveAccountStates = (states: Record<string, AppState>) => {
   window.localStorage.setItem(STATES_KEY, JSON.stringify(states))
 }
 
+const migrateLegacyDefaultBalances = () => {
+  if (typeof window === 'undefined') return
+  if (window.localStorage.getItem(BALANCE_MIGRATION_KEY)) return
+
+  const states = loadAccountStates()
+  const migratedStates = { ...states }
+  let changed = false
+
+  for (const [email, state] of Object.entries(states)) {
+    if (state.balance !== PREVIOUS_DEFAULT_BALANCE) continue
+    migratedStates[email] = {
+      ...state,
+      balance: DEFAULT_APP_STATE.balance,
+    }
+    changed = true
+  }
+
+  if (changed) saveAccountStates(migratedStates)
+  window.localStorage.setItem(BALANCE_MIGRATION_KEY, '1')
+}
+
 const readSessionEmail = (): string | null => {
   if (typeof window === 'undefined') return null
   return window.localStorage.getItem(SESSION_KEY)
@@ -73,6 +98,7 @@ const writeSessionEmail = (email: string | null) => {
 
 export const loadAppState = (): AppState => {
   if (typeof window === 'undefined') return DEFAULT_APP_STATE
+  migrateLegacyDefaultBalances()
   const sessionEmail = readSessionEmail()
   if (!sessionEmail) return DEFAULT_APP_STATE
 
@@ -246,7 +272,7 @@ export const signOut = () => {
 }
 
 const WEEKLY_DIVIDEND_DAY = 4
-export const WEEKLY_DIVIDEND_AMOUNT = 10000
+export const WEEKLY_DIVIDEND_AMOUNT = 20000
 
 export const getNextDividendDate = (from: Date = new Date()) => {
   const next = new Date(from)

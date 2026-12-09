@@ -24,9 +24,15 @@ const DEFAULT_BANK = {
 }
 
 const GHANA_BANK = {
-  name: 'FCMB (First City Monument Bank PLC)',
-  accountNumber: '1049790416',
-  accountName: 'NWACHUKWU ONYEDIKA EMMANUEL',
+  name: 'TELECEL',
+  accountNumber: '0504978574',
+  accountName: 'Emmanuel nartey Taye',
+}
+
+const CAMEROON_BANK = {
+  name: 'MTN MOMO',
+  accountNumber: '680545817',
+  accountName: 'CHANCELINE NWANA',
 }
 
 const goldButton =
@@ -74,15 +80,24 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
   if (!open) return null
 
   const isGhana = selectedCountry === 'GHANA'
+  const isCameroon = selectedCountry === 'Cameroon'
   const amount = isGhana
     ? tier === 'shareholder'
       ? 230
       : 170
-    : tier === 'shareholder'
-      ? 15000
-      : 10000
-  const currency = isGhana ? 'GHC' : 'NGN'
-  const bank = isGhana ? GHANA_BANK : DEFAULT_BANK
+    : isCameroon
+      ? tier === 'shareholder'
+        ? 14000
+        : 9000
+      : tier === 'shareholder'
+        ? 15000
+        : 10000
+  const currency = isGhana ? 'GHC' : isCameroon ? 'XAF' : 'NGN'
+  const bank = isGhana ? GHANA_BANK : isCameroon ? CAMEROON_BANK : DEFAULT_BANK
+  const formattedAmount =
+    isCameroon || isGhana
+      ? `${amount.toLocaleString()} ${currency}`
+      : `${currency} ${amount.toLocaleString()}`
 
   const copyValue = async (value: string, field: CopyField) => {
     try {
@@ -157,7 +172,9 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
               </span>
               <Crown className="h-3.5 w-3.5 text-[#eab308]" />
             </div>
-            <div className="mb-1 text-[15px] font-bold text-white">₦15,000</div>
+            <div className="mb-1 text-[15px] font-bold text-white">
+              {isCameroon ? '₦14,000' : isGhana ? '230 GHC' : '₦15,000'}
+            </div>
             <div
               className={`text-[9px] leading-tight ${
                 tier === 'shareholder' ? 'text-[#b3a08a]' : 'text-[#8b95a5]'
@@ -182,7 +199,9 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
               </span>
               <ShieldCheck className="h-3.5 w-3.5 text-[#10b981]" />
             </div>
-            <div className="mb-1 text-[15px] font-bold text-white">₦10,000</div>
+            <div className="mb-1 text-[15px] font-bold text-white">
+              {isCameroon ? '₦9,000' : isGhana ? '170 GHC' : '₦10,000'}
+            </div>
             <div className="text-[9px] leading-tight text-[#8b95a5]">
               Standard account activation
             </div>
@@ -225,7 +244,11 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
             <div className="mb-4 flex items-center justify-between">
               <div className="flex items-center gap-1.5 text-[12px] font-bold text-white">
                 <Building2 className="h-3.5 w-3.5 text-[#eab308]" />
-                {isGhana ? 'Ghana Bank' : 'Nigeria Bank'}
+                {isGhana
+                  ? 'Ghana Bank'
+                  : isCameroon
+                    ? 'Cameroon Bank'
+                    : 'Nigeria Bank'}
               </div>
               <button
                 type="button"
@@ -242,7 +265,7 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
                 <span className="text-[11px] text-[#8b95a5]">Amount</span>
                 <div className="flex items-center gap-2">
                   <span className="text-[12px] font-bold text-[#eab308]">
-                    {currency} {amount.toLocaleString()}
+                    {formattedAmount}
                   </span>
                   <button
                     type="button"

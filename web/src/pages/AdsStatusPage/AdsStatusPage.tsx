@@ -35,7 +35,7 @@ const STORIES: Story[] = [
   {
     id: 'vantage-1',
     brand: 'Vantage Pay Nigeria',
-    reward: 1200,
+    reward: 5000,
     image: '/tuneva-hero (1).jpg',
     avatar: '/tuneva-hero (1).jpg',
     step: 1,
@@ -44,7 +44,7 @@ const STORIES: Story[] = [
   {
     id: 'vantage-2',
     brand: 'Vantage Pay Nigeria',
-    reward: 1200,
+    reward: 5000,
     image: '/tap-pulse.jpg',
     avatar: '/tuneva-hero (1).jpg',
     step: 2,
@@ -53,7 +53,7 @@ const STORIES: Story[] = [
   {
     id: 'liora-1',
     brand: 'Liora Merchant Desk',
-    reward: 750,
+    reward: 5000,
     image: '/tap-pulse.jpg',
     avatar: '/tap-pulse.jpg',
     step: 1,
@@ -62,7 +62,7 @@ const STORIES: Story[] = [
   {
     id: 'oraimo-1',
     brand: 'Pulse 5G Audio',
-    reward: 1100,
+    reward: 5000,
     image: '/tap-pulse.jpg',
     avatar: '/oraimo.svg',
     step: 1,
@@ -71,7 +71,7 @@ const STORIES: Story[] = [
   {
     id: 'oraimo-2',
     brand: 'Pulse 5G Audio',
-    reward: 1100,
+    reward: 5000,
     image: '/tap-pulse.jpg',
     avatar: '/oraimo.svg',
     step: 2,
@@ -79,12 +79,17 @@ const STORIES: Story[] = [
   },
 ]
 
+const ADS_STATUS_TOTAL_REWARD = STORIES.reduce(
+  (total, story) => total + story.reward,
+  0
+)
+
 const BRANDS = [
   {
     id: 'vantage',
     name: 'Vantage Pay Nigeria',
     spend: '₦4,200,000',
-    reward: 1200,
+    reward: 5000,
     count: 2,
     image: '/tuneva-hero (1).jpg',
     startIndex: 0,
@@ -93,7 +98,7 @@ const BRANDS = [
     id: 'liora',
     name: 'Liora Merchant Desk',
     spend: '₦5,500,000',
-    reward: 750,
+    reward: 5000,
     count: 1,
     image: '/tap-pulse.jpg',
     startIndex: 2,
@@ -102,7 +107,7 @@ const BRANDS = [
     id: 'oraimo',
     name: 'Pulse 5G Audio',
     spend: '₦28,500,000',
-    reward: 1100,
+    reward: 5000,
     count: 2,
     image: '/oraimo.svg',
     startIndex: 3,
@@ -465,7 +470,8 @@ const AdsStatusPage = () => {
                   Today
                 </p>
                 <p className="text-[11px] font-bold text-[#10b981]">
-                  ₦{todayEarned.toLocaleString()} / ₦5,000
+                  ₦{todayEarned.toLocaleString()} / ₦
+                  {ADS_STATUS_TOTAL_REWARD.toLocaleString()}
                 </p>
               </div>
             </div>

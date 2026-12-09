@@ -24,6 +24,7 @@ import { Link } from '@redwoodjs/router'
 import ActivateAccountModal from 'src/components/ActivateAccountModal/ActivateAccountModal'
 import WithdrawalModal from 'src/components/WithdrawalModal/WithdrawalModal'
 import {
+  type AppState,
   formatDividendDate,
   getDividendStatus,
   getNextDividendDate,
@@ -56,12 +57,14 @@ type Task = {
   products: [TaskProduct, TaskProduct]
 }
 
+const RECOMMENDATION_REWARD = 10000
+
 const TASKS: Task[] = [
   {
     id: 'colgate',
     name: 'Colgate X CloseUp',
-    amount: '₦2,500',
-    reward: 2500,
+    amount: '₦10,000',
+    reward: RECOMMENDATION_REWARD,
     brief:
       'Which of these brands products will you recommend for All-day Fresh Breath & Plaque Protection?',
     products: [
@@ -84,8 +87,8 @@ const TASKS: Task[] = [
   {
     id: 'peak',
     name: 'Peak Milk X Three Crowns',
-    amount: '₦2,500',
-    reward: 2500,
+    amount: '₦10,000',
+    reward: RECOMMENDATION_REWARD,
     brief:
       'Which of these brands products will you recommend for Best Rich Creamy Morning Breakfast?',
     products: [
@@ -108,8 +111,8 @@ const TASKS: Task[] = [
   {
     id: 'indomie',
     name: 'Indomie X Golden Penny',
-    amount: '₦2,500',
-    reward: 2500,
+    amount: '₦10,000',
+    reward: RECOMMENDATION_REWARD,
     brief:
       'Which of these brands products will you recommend for Fast Evening Meal Flavor & Texture?',
     products: [
@@ -132,8 +135,8 @@ const TASKS: Task[] = [
   {
     id: 'tecno',
     name: 'Tecno X Infinix',
-    amount: '₦2,500',
-    reward: 2500,
+    amount: '₦10,000',
+    reward: RECOMMENDATION_REWARD,
     brief:
       'Which of these brands products will you recommend for Best Battery Endurance Under ₦300k?',
     products: [
@@ -156,8 +159,8 @@ const TASKS: Task[] = [
   {
     id: 'oraimo',
     name: 'Oraimo X SOUNDS',
-    amount: '₦1,000',
-    reward: 1000,
+    amount: '₦10,000',
+    reward: RECOMMENDATION_REWARD,
     brief:
       'Which of these brands products will you recommend for Best Value Wireless Deep Bass Earbuds?',
     products: [
@@ -178,6 +181,39 @@ const TASKS: Task[] = [
     ],
   },
 ]
+
+const RECOMMENDATION_DAILY_LIMIT = TASKS.length * RECOMMENDATION_REWARD
+const RECOMMENDATION_RESET_DELAY_MS = 20 * 60 * 60 * 1000
+
+const allRecommendationTasksCompleted = (completedTasks: string[]) =>
+  TASKS.every((task) => completedTasks.includes(task.id))
+
+const loadRecommendationState = (): AppState => {
+  const current = loadAppState()
+  let next = current
+
+  if (!allRecommendationTasksCompleted(current.completedTasks)) {
+    if (current.tasksResetAt) {
+      next = { ...current, tasksResetAt: null }
+    }
+  } else if (!current.tasksResetAt) {
+    next = {
+      ...current,
+      tasksResetAt: Date.now() + RECOMMENDATION_RESET_DELAY_MS,
+    }
+  } else if (Date.now() >= current.tasksResetAt) {
+    next = {
+      ...current,
+      completedTasks: [],
+      todayEarnings: 0,
+      tasksResetAt: null,
+    }
+  }
+
+  if (next === current) return current
+  saveAppState(next)
+  return next
+}
 
 type TickerEvent = {
   kind: string
@@ -206,7 +242,7 @@ const TICKER_EVENTS: TickerEvent[] = [
     kind: 'Ads Status',
     time: 'Just now',
     title: 'Ebire George completed Moniepoint NG Ads Status',
-    detail: 'Collected +₦3,000 reward',
+    detail: 'Collected +₦5,000 reward',
     tone: 'green',
   },
 ]
@@ -249,8 +285,18 @@ const HomePage = () => {
   const [selectedProduct, setSelectedProduct] = useState<string | null>(null)
   const [showConfirm, setShowConfirm] = useState(false)
   const [isClaiming, setIsClaiming] = useState(false)
-  const [appState, setAppState] = useState(() => loadAppState())
+  const [appState, setAppState] = useState(() => loadRecommendationState())
   const { user, balance, todayEarnings, completedTasks } = appState
+  useEffect(() => {
+    if (!appState.tasksResetAt) return undefined
+    const id = setTimeout(
+      () => {
+        setAppState(loadRecommendationState())
+      },
+      Math.max(0, appState.tasksResetAt - Date.now())
+    )
+    return () => clearTimeout(id)
+  }, [appState.tasksResetAt])
   const { claimable: dividendClaimable, maturesAt: dividendMaturesAt } =
     getDividendStatus(appState.dividendClaimedAt)
   const nextDividendDate = formatDividendDate(
@@ -380,10 +426,12 @@ const HomePage = () => {
   const activeTask = TASKS.find((t) => t.id === activeTaskId) || null
 
   const handleTask = (id: string) => {
-    if (completedTasks.includes(id)) return
-    if (todayEarnings >= 5000) {
+    const currentState = loadRecommendationState()
+    setAppState(currentState)
+    if (currentState.completedTasks.includes(id)) return
+    if (currentState.todayEarnings >= RECOMMENDATION_DAILY_LIMIT) {
       showToast(
-        'Daily Recommendation limit reached (₦5,000). Come back tomorrow or activate your account.'
+        `Daily Recommendation limit reached (₦${RECOMMENDATION_DAILY_LIMIT.toLocaleString()}). Reset after 20 hours or activate your account.`
       )
       return
     }
@@ -407,6 +455,9 @@ const HomePage = () => {
         completedTasks: nextCompleted,
         balance: prev.balance + activeTask.reward,
         todayEarnings: nextToday,
+        tasksResetAt: allRecommendationTasksCompleted(nextCompleted)
+          ? Date.now() + RECOMMENDATION_RESET_DELAY_MS
+          : null,
       }
       saveAppState(next)
       setAppState(next)
@@ -414,11 +465,11 @@ const HomePage = () => {
       setIsClaiming(false)
       setShowConfirm(false)
       setTaskView('success')
-      if (nextToday >= 5000) {
+      if (nextToday >= RECOMMENDATION_DAILY_LIMIT) {
         setLimitReached(true)
         setTimeout(() => {
           showToast(
-            'Daily Recommendation limit reached (₦5,000). Come back tomorrow or activate your account.'
+            `Daily Recommendation limit reached (₦${RECOMMENDATION_DAILY_LIMIT.toLocaleString()}). Reset after 20 hours or activate your account.`
           )
         }, 300)
       }
@@ -601,15 +652,25 @@ const HomePage = () => {
                   Select the best product for each brief to claim wages.
                 </p>
                 <p className="shrink-0 text-[10px] font-bold text-[#34d399]">
-                  Today: ₦{Math.min(todayEarnings, 5000).toLocaleString()} /
-                  ₦5,000
+                  Today: ₦
+                  {Math.min(
+                    todayEarnings,
+                    RECOMMENDATION_DAILY_LIMIT
+                  ).toLocaleString()}{' '}
+                  / ₦{RECOMMENDATION_DAILY_LIMIT.toLocaleString()}
                 </p>
               </div>
               <div className="mt-2 h-1 w-full overflow-hidden rounded-full bg-[#232634]">
                 <div
                   className="h-full rounded-full bg-gradient-to-r from-[#f0c14b] to-[#fce181] transition-all duration-500"
                   style={{
-                    width: `${Math.min(100, Math.max(3, (todayEarnings / 5000) * 100))}%`,
+                    width: `${Math.min(
+                      100,
+                      Math.max(
+                        3,
+                        (todayEarnings / RECOMMENDATION_DAILY_LIMIT) * 100
+                      )
+                    )}%`,
                   }}
                 />
               </div>
