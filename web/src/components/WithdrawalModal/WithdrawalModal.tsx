@@ -87,6 +87,7 @@ const WithdrawalModal = ({
   const [verified, setVerified] = useState(false)
   const [amount, setAmount] = useState('')
   const [error, setError] = useState('')
+  const [showActivationPrompt, setShowActivationPrompt] = useState(false)
 
   useEffect(() => {
     if (!open) return undefined
@@ -98,6 +99,7 @@ const WithdrawalModal = ({
     setVerified(false)
     setAmount('')
     setError('')
+    setShowActivationPrompt(false)
     return undefined
   }, [open])
 
@@ -109,7 +111,7 @@ const WithdrawalModal = ({
 
   if (!open) return null
 
-  if (!isActivated) {
+  if (showActivationPrompt && !isActivated) {
     const minimumWithdrawalReached = balance >= 50000
 
     return (
@@ -174,7 +176,10 @@ const WithdrawalModal = ({
 
             <button
               type="button"
-              onClick={onActivate}
+              onClick={() => {
+                setShowActivationPrompt(false)
+                onActivate()
+              }}
               className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[13px] font-bold ${goldButton}`}
             >
               Activate Account
@@ -192,13 +197,10 @@ const WithdrawalModal = ({
 
   const numericAmount = Number(amount.replace(/,/g, ''))
   const canWithdraw =
-    isActivated &&
-    verified &&
-    Number.isFinite(numericAmount) &&
-    numericAmount > 0
+    verified && Number.isFinite(numericAmount) && numericAmount > 0
 
   const handleVerify = () => {
-    if (!canVerify || !isActivated) return
+    if (!canVerify) return
     setVerified(true)
     setError('')
   }
@@ -209,13 +211,17 @@ const WithdrawalModal = ({
   }
 
   const applyPct = (pct: number) => {
-    if (!verified || !isActivated) return
+    if (!verified) return
     setAmount(String(Math.floor(balance * pct)))
     setError('')
   }
 
   const handleWithdraw = () => {
-    if (!isActivated || !canWithdraw) return
+    if (!isActivated) {
+      setShowActivationPrompt(true)
+      return
+    }
+    if (!canWithdraw) return
     if (numericAmount < 50000) {
       setError('Minimum withdrawal threshold is ₦50,000.')
       return
@@ -475,10 +481,14 @@ const WithdrawalModal = ({
           <button
             type="button"
             onClick={handleWithdraw}
-            disabled={!canWithdraw}
+            disabled={isActivated && !canWithdraw}
             className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[13px] font-bold ${goldButton}`}
           >
-            {verified ? 'Withdraw Funds' : 'Verify Bank Account to Continue'}
+            {isActivated
+              ? verified
+                ? 'Withdraw Funds'
+                : 'Verify Bank Account to Continue'
+              : 'Withdraw Funds'}
           </button>
           <p className="mt-3 text-center text-[10px] text-[#8b95a5]">
             Zero transfer fees · Direct NIBSS bank settlement
