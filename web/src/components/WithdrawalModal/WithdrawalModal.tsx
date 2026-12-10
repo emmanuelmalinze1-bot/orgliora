@@ -66,6 +66,8 @@ type WithdrawalModalProps = {
   open: boolean
   onClose: () => void
   balance: number
+  isActivated: boolean
+  onActivate: () => void
   onWithdraw: (amount: number) => void
 }
 
@@ -73,6 +75,8 @@ const WithdrawalModal = ({
   open,
   onClose,
   balance,
+  isActivated,
+  onActivate,
   onWithdraw,
 }: WithdrawalModalProps) => {
   const [bankOpen, setBankOpen] = useState(false)
@@ -105,6 +109,82 @@ const WithdrawalModal = ({
 
   if (!open) return null
 
+  if (!isActivated) {
+    const minimumWithdrawalReached = balance >= 50000
+
+    return (
+      <div
+        role="button"
+        tabIndex={0}
+        aria-label="Close withdrawal modal"
+        className="fixed inset-0 z-[140] flex items-end justify-center bg-black/75 px-3 pb-3 pt-10 backdrop-blur-sm sm:items-center sm:p-4"
+        onClick={onClose}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' || e.key === 'Enter' || e.key === ' ')
+            onClose()
+        }}
+      >
+        <div
+          role="presentation"
+          className="toast-in w-full max-w-[420px] overflow-hidden rounded-[24px] border border-[#2f263a] bg-[#110d17] shadow-[0_24px_70px_rgba(0,0,0,0.85)]"
+          onClick={(e) => e.stopPropagation()}
+        >
+          <div className="relative border-b border-[#241b2f] px-5 py-5">
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Close"
+              className="absolute right-4 top-4 flex h-8 w-8 items-center justify-center rounded-full bg-[#1d1727] text-gray-400 transition hover:text-white"
+            >
+              <X className="h-4 w-4" />
+            </button>
+
+            <div className="mb-1 flex items-center gap-2 pr-10 text-[13px] font-bold text-white">
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[#241b2e] text-[#E8B94A]">
+                <Wallet className="h-4 w-4" />
+              </span>
+              Liora Payout Desk
+              <span className="text-gray-500">·</span>
+              <span className="text-[#E8B94A]">Starter Tier</span>
+            </div>
+            <p className="mb-1 text-[11px] font-medium text-[#8b95a5]">
+              Withdrawable Wallet Balance
+            </p>
+            <p className="font-serif text-[34px] font-bold leading-none tracking-tight text-white">
+              ₦{balance.toLocaleString()}
+            </p>
+          </div>
+
+          <div className="space-y-4 px-5 py-4">
+            <section className="rounded-xl border border-[#3a2f17] bg-[#19130d] p-4">
+              <div className="flex items-start gap-3">
+                <AlertCircle className="mt-0.5 h-4 w-4 shrink-0 text-[#E8B94A]" />
+                <div>
+                  <h3 className="mb-1 text-[12px] font-bold text-[#E8B94A]">
+                    Activate Account to Withdraw
+                  </h3>
+                  <p className="text-[11px] leading-relaxed text-[#8b95a5]">
+                    {minimumWithdrawalReached
+                      ? 'You have reached the ₦50,000 minimum withdrawal threshold, but your account is not activated. Activate your account to unlock payouts.'
+                      : 'Your account is not activated. Activate your account to unlock payouts.'}
+                  </p>
+                </div>
+              </div>
+            </section>
+
+            <button
+              type="button"
+              onClick={onActivate}
+              className={`flex w-full items-center justify-center gap-2 rounded-xl py-3.5 text-[13px] font-bold ${goldButton}`}
+            >
+              Activate Account
+            </button>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
   const canVerify =
     !!selectedBank &&
     accountNumber.length === 10 &&
@@ -112,10 +192,13 @@ const WithdrawalModal = ({
 
   const numericAmount = Number(amount.replace(/,/g, ''))
   const canWithdraw =
-    verified && Number.isFinite(numericAmount) && numericAmount > 0
+    isActivated &&
+    verified &&
+    Number.isFinite(numericAmount) &&
+    numericAmount > 0
 
   const handleVerify = () => {
-    if (!canVerify) return
+    if (!canVerify || !isActivated) return
     setVerified(true)
     setError('')
   }
@@ -126,13 +209,13 @@ const WithdrawalModal = ({
   }
 
   const applyPct = (pct: number) => {
-    if (!verified) return
+    if (!verified || !isActivated) return
     setAmount(String(Math.floor(balance * pct)))
     setError('')
   }
 
   const handleWithdraw = () => {
-    if (!canWithdraw) return
+    if (!isActivated || !canWithdraw) return
     if (numericAmount < 50000) {
       setError('Minimum withdrawal threshold is ₦50,000.')
       return

@@ -391,6 +391,9 @@ const HomePage = () => {
   }
 
   const handleWithdrawalSubmit = (amount: number) => {
+    if (!appState.activated) return
+    if (!Number.isFinite(amount) || amount < 50000) return
+    if (amount > appState.balance) return
     const next = {
       ...appState,
       balance: Math.max(0, appState.balance - amount),
@@ -400,6 +403,15 @@ const HomePage = () => {
     setWithdrawOpen(false)
     playClaimSound()
     showToast(`Withdrawal request of ₦${amount.toLocaleString()} submitted`)
+  }
+
+  const handleAccountActivation = () => {
+    const current = loadAppState()
+    const next = { ...current, activated: true }
+    saveAppState(next)
+    setAppState(next)
+    setActivateOpen(false)
+    setWithdrawOpen(true)
   }
 
   const handleClaim = () => {
@@ -574,7 +586,7 @@ const HomePage = () => {
 
               <div className="flex flex-col items-end gap-1.5">
                 <span className="text-[10px] font-bold text-[#E8B94A]">
-                  Status: Not Activated
+                  Status: {appState.activated ? 'Activated' : 'Not Activated'}
                 </span>
                 <button
                   type="button"
@@ -1002,6 +1014,7 @@ const HomePage = () => {
         <ActivateAccountModal
           open={activateOpen}
           onClose={() => setActivateOpen(false)}
+          onActivated={handleAccountActivation}
         />
 
         {communityOpen && (
@@ -1069,6 +1082,11 @@ const HomePage = () => {
           open={withdrawOpen}
           onClose={() => setWithdrawOpen(false)}
           balance={balance}
+          isActivated={appState.activated}
+          onActivate={() => {
+            setWithdrawOpen(false)
+            setActivateOpen(true)
+          }}
           onWithdraw={handleWithdrawalSubmit}
         />
       </div>

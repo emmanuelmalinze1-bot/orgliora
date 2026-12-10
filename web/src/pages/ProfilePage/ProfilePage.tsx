@@ -59,7 +59,7 @@ const ProfilePage = () => {
               </div>
             </div>
             <div className="rounded-md border border-[#E8B94A]/30 bg-[#E8B94A]/10 px-2.5 py-1 text-[10px] font-bold text-[#E8B94A]">
-              Not Activated
+              {state.activated ? 'Activated' : 'Not Activated'}
             </div>
           </section>
 

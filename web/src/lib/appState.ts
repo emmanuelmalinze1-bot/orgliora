@@ -7,6 +7,7 @@ export type AppUser = {
 export type AppState = {
   user: AppUser | null
   balance: number
+  activated: boolean
   todayEarnings: number
   completedTasks: string[]
   adsClaimed: Record<string, boolean>
@@ -29,6 +30,7 @@ export type StoredAccount = AppUser & {
 export const DEFAULT_APP_STATE: AppState = {
   user: null,
   balance: 20000,
+  activated: false,
   todayEarnings: 0,
   completedTasks: [],
   adsClaimed: {},

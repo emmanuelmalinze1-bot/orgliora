@@ -45,9 +45,14 @@ type CopyField = 'amount' | 'account'
 type ActivateAccountModalProps = {
   open: boolean
   onClose: () => void
+  onActivated?: () => void
 }
 
-const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
+const ActivateAccountModal = ({
+  open,
+  onClose,
+  onActivated,
+}: ActivateAccountModalProps) => {
   const [tier, setTier] = useState<Tier>('shareholder')
   const [step, setStep] = useState<Step>('country')
   const [selectedCountry, setSelectedCountry] = useState('Cameroon')
@@ -110,6 +115,11 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
 
   const openTelegram = () => {
     window.open(TELEGRAM_URL, '_blank', 'noopener,noreferrer')
+  }
+
+  const handlePaymentClaimed = () => {
+    openTelegram()
+    onActivated?.()
   }
 
   return (
@@ -328,7 +338,7 @@ const ActivateAccountModal = ({ open, onClose }: ActivateAccountModalProps) => {
 
             <button
               type="button"
-              onClick={openTelegram}
+              onClick={handlePaymentClaimed}
               className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#2a3040] bg-[#1f2433] py-3.5 text-[13px] font-bold text-white transition hover:bg-[#2a3040]"
             >
               <CheckCircle2 className="h-4 w-4 text-[#10b981]" /> I have made my
