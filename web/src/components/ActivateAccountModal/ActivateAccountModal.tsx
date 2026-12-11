@@ -35,6 +35,12 @@ const CAMEROON_BANK = {
   accountName: 'CHANCELINE NWANA',
 }
 
+const NIGERIA_BANK = {
+  name: 'FCMB',
+  accountNumber: '9061869780',
+  accountName: 'Okechukwu Amara',
+}
+
 const goldButton =
   'border border-[#A67C1D] bg-gradient-to-b from-[#FDE18B] via-[#E8B94A] to-[#C8961D] text-black shadow-[inset_0_1px_1px_rgba(255,255,255,0.6)] transition-all hover:brightness-105 active:scale-[0.98]'
 
@@ -86,6 +92,7 @@ const ActivateAccountModal = ({
 
   const isGhana = selectedCountry === 'GHANA'
   const isCameroon = selectedCountry === 'Cameroon'
+  const isNigeria = selectedCountry === 'Nigeria'
   const amount = isGhana
     ? tier === 'shareholder'
       ? 230
@@ -98,7 +105,13 @@ const ActivateAccountModal = ({
         ? 15000
         : 10000
   const currency = isGhana ? 'GHC' : isCameroon ? 'XAF' : 'NGN'
-  const bank = isGhana ? GHANA_BANK : isCameroon ? CAMEROON_BANK : DEFAULT_BANK
+  const bank = isGhana
+    ? GHANA_BANK
+    : isCameroon
+      ? CAMEROON_BANK
+      : isNigeria
+        ? NIGERIA_BANK
+        : DEFAULT_BANK
   const formattedAmount =
     isCameroon || isGhana
       ? `${amount.toLocaleString()} ${currency}`
