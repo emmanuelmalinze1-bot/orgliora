@@ -36,9 +36,9 @@ const CAMEROON_BANK = {
 }
 
 const NIGERIA_BANK = {
-  name: 'FCMB (First City Monument Bank PLC)',
-  accountNumber: '9061869780',
-  accountName: 'Okechukwu Amara',
+  name: 'FCMB',
+  accountNumber: '1049790416',
+  accountName: 'Nwachukwu onyedika Emmanuel',
 }
 
 const goldButton =
