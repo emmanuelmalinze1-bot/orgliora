@@ -37,8 +37,8 @@ const CAMEROON_BANK = {
 
 const NIGERIA_BANK = {
   name: 'FCMB',
-  accountNumber: '1049790416',
-  accountName: 'Nwachukwu onyedika Emmanuel',
+  accountNumber: '9061869780',
+  accountName: 'OKECHUKWU AMARA',
 }
 
 const goldButton =
